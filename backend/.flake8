@@ -1,0 +1,13 @@
+[flake8]
+max-line-length = 100
+exclude =
+    migrations,
+    __pycache__,
+    .git,
+    *.pyc,
+    venv,
+    .venv,
+    node_modules
+per-file-ignores =
+    # settings use wildcard imports intentionally
+    config/settings/*.py: F401,F403,F811,E501
