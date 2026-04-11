@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary:   #006666;
+  --text:      #1E2938;
+  --success:   #00A63D;
+  --warning:   #FE9900;
+  --danger:    #FF2157;
+  --surface:   #E7E5E4;
+
+  --shadow-raised: 6px 6px 12px #c8c6c4, -6px -6px 12px #ffffff;
+  --shadow-pressed: inset 3px 3px 6px #c8c6c4, inset -3px -3px 6px #ffffff;
+  --shadow-subtle: 3px 3px 6px #c8c6c4, -3px -3px 6px #ffffff;
+  --shadow-focus: 0 0 0 2px #006666;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  font-family: 'Space Mono', monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background-color: #E7E5E4;
+  color: #1E2938;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(30, 41, 56, 0.4);
+}
+
+/* Focus rings for non-input elements */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #006666;
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #E7E5E4;
+}
+::-webkit-scrollbar-thumb {
+  background: #c8c6c4;
+  border-radius: 3px;
+}
+
+/* Spinner */
+@keyframes neu-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* react-pdf canvas */
+.react-pdf__Page__canvas {
+  border-radius: 8px;
+  max-width: 100%;
+  height: auto !important;
+}
