@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 # ── Path A: Digital PDF via pdfplumber ────────────────────────────────────────
 
+
 def _try_pdf_text(file_path: str):
     """
     Extract embedded text and tables from a digital PDF.

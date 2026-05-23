@@ -2,7 +2,7 @@ import os
 
 from rest_framework import serializers
 
-from .models import EXTRACTABLE_FIELDS, ExtractedField, Invoice, ProcessingLog
+from .models import ExtractedField, Invoice, ProcessingLog
 
 _ALLOWED_EXTENSIONS = {'.pdf', '.png', '.jpg', '.jpeg', '.tiff', '.tif'}
 _ALLOWED_CONTENT_TYPES = {
