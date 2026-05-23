@@ -310,7 +310,9 @@ def _ppstructure_tables(raw_images: list) -> list:
 # ── Line item detection ───────────────────────────────────────────────────────
 
 _HEADER_KEYWORDS = {
-    'description': ['description', 'desc', 'item', 'details', 'product', 'service', 'particulars', 'name'],
+    'description': [
+        'description', 'desc', 'item', 'details', 'product', 'service', 'particulars', 'name',
+    ],
     'quantity':    ['qty', 'quantity', 'pcs', 'nos', 'units', 'hours', 'hrs'],
     'unit_price':  ['rate', 'unit', 'price', 'each', 'cost'],
     'amount':      ['amount', 'total', 'net', 'value', 'ext'],
@@ -482,32 +484,61 @@ def _extract_line_items_regex(text: str) -> list:
 
 _FIELD_PATTERNS: dict[str, list[tuple[str, float]]] = {
     'invoice_number': [
-        (r'(?:invoice|inv)(?:\s+(?:number|no\.?|num\.?|#)|[-#./:])\s*:?\s*([A-Z0-9][-A-Z0-9/\\]{2,25})', 0.92),
+        (
+            r'(?:invoice|inv)(?:\s+(?:number|no\.?|num\.?|#)|[-#./:])'
+            r'\s*:?\s*([A-Z0-9][-A-Z0-9/\\]{2,25})',
+            0.92,
+        ),
         (r'\b(INV[-/]?\d{3,12})\b', 0.88),
-        (r'(?:invoice\s+id|bill\s+(?:no|number)|reference\s+(?:no|number))[:\s#-]*([A-Z0-9\-\/]{3,25})', 0.85),
+        (
+            r'(?:invoice\s+id|bill\s+(?:no|number)|reference\s+(?:no|number))'
+            r'[:\s#-]*([A-Z0-9\-\/]{3,25})',
+            0.85,
+        ),
         (r'(?:order|po)\s*(?:no|number|#)[:\s]*([A-Z0-9\-\/]{3,25})', 0.72),
         (r'(?:number|no\.?|num\.?|#|ref)[:\s]+([A-Z0-9\-\/]{4,20})', 0.65),
     ],
     'invoice_date': [
-        (r'(?:invoice\s*date|date\s+of\s+invoice|issued)[:\s]+(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})', 0.92),
+        (
+            r'(?:invoice\s*date|date\s+of\s+invoice|issued)'
+            r'[:\s]+(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})',
+            0.92,
+        ),
         (r'(?:invoice\s*date|issued?\s+date)[:\s]+(\w+\.?\s+\d{1,2},?\s*\d{4})', 0.88),
         (r'(?:invoice\s*date|bill\s*date|date)[:\s]+(\d{4}[/\-]\d{1,2}[/\-]\d{1,2})', 0.85),
         (r'date[:\s]+(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})', 0.72),
         (r'date[:\s]+(\w+\.?\s+\d{1,2},?\s*\d{4})', 0.70),
     ],
     'due_date': [
-        (r'(?:due\s*date|payment\s+due(?:\s+date)?|pay\s+by|payable\s+by)[:\s]+(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})', 0.92),
+        (
+            r'(?:due\s*date|payment\s+due(?:\s+date)?|pay\s+by|payable\s+by)'
+            r'[:\s]+(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})',
+            0.92,
+        ),
         (r'(?:due\s*date|payment\s+due)[:\s]+(\w+\.?\s+\d{1,2},?\s*\d{4})', 0.88),
         (r'(?:due|net\s*\d+)[:\s]+(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})', 0.75),
         (r'due[:\s]+(\w+\.?\s+\d{1,2},?\s*\d{4})', 0.72),
     ],
     'vendor_name': [
-        (r'(?:from|vendor|seller|supplier|bill(?:ed)?\s+from|company|billed?\s+by)[:\s]+([A-Z][A-Za-z0-9 &.,\'-]{2,60})', 0.88),
-        (r'^([A-Z][A-Za-z0-9 &.,\'-]{2,50}(?:\s+(?:Inc\.?|LLC\.?|Ltd\.?|Corp\.?|Co\.?|GmbH|PLC|Pty|SA|SAS|AG|BV)))\s*$', 0.78),
+        (
+            r'(?:from|vendor|seller|supplier|bill(?:ed)?\s+from|company|billed?\s+by)'
+            r'[:\s]+([A-Z][A-Za-z0-9 &.,\'-]{2,60})',
+            0.88,
+        ),
+        (
+            r'^([A-Z][A-Za-z0-9 &.,\'-]{2,50}'
+            r'(?:\s+(?:Inc\.?|LLC\.?|Ltd\.?|Corp\.?|Co\.?|GmbH|PLC|Pty|SA|SAS|AG|BV)))'
+            r'\s*$',
+            0.78,
+        ),
         (r'^([A-Z][A-Za-z0-9 &.,\'-]{5,60})\s*\n', 0.60),
     ],
     'total_amount': [
-        (r'(?:total\s+amount\s+due|amount\s+due|balance\s+due)[:\s]*[£$€¥₹]?\s*([\d,]+\.?\d*)', 0.94),
+        (
+            r'(?:total(?:\s+amount)?\s+due|amount\s+due|balance\s+due)'
+            r'[:\s]*[£$€¥₹]?\s*([\d,]+\.?\d*)',
+            0.94,
+        ),
         (r'(?:grand\s+total|invoice\s+total)[:\s]*[£$€¥₹]?\s*([\d,]+\.?\d*)', 0.90),
         (r'total\s+(?:payable|owing)[:\s]*[£$€¥₹]?\s*([\d,]+\.?\d*)', 0.88),
         (r'(?:^|\s)total[:\s]+[£$€¥₹]?\s*([\d,]+\.?\d*)', 0.75),
@@ -525,7 +556,11 @@ _FIELD_PATTERNS: dict[str, list[tuple[str, float]]] = {
         (r'(?:tax|vat)[:\s]+[£$€¥₹]?\s*([\d,]+\.?\d*)', 0.78),
     ],
     'currency': [
-        (r'\b(USD|EUR|GBP|JPY|CAD|AUD|CHF|CNY|INR|MXN|BRL|SGD|HKD|NZD|SEK|NOK|DKK|PLN|ZAR|KRW|TRY)\b', 0.96),
+        (
+            r'\b(USD|EUR|GBP|JPY|CAD|AUD|CHF|CNY|INR|MXN|BRL|SGD|HKD|NZD'
+            r'|SEK|NOK|DKK|PLN|ZAR|KRW|TRY)\b',
+            0.96,
+        ),
         (r'([£$€¥₹])', 0.82),
     ],
 }
@@ -832,7 +867,9 @@ def process_invoice(self, invoice_id: int) -> dict:
         invoice.processed_at = timezone.now()
         invoice.extraction_method = extraction_method
         invoice.save(update_fields=['status', 'processed_at', 'extraction_method'])
-        log('save', f'Saved {len(rows)} field(s). Method: {extraction_method}. Processing complete.')
+        log('save', (
+            f'Saved {len(rows)} field(s). Method: {extraction_method}. Processing complete.'
+        ))
     except Exception as exc:
         fail('save', exc)
         raise self.retry(exc=exc, countdown=_backoff(self))

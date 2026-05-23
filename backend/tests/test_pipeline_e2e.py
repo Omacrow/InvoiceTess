@@ -41,6 +41,14 @@ Currency: USD
 _MOCK_LOAD = "apps.invoices.tasks._load_images"
 _MOCK_PRE = "apps.invoices.tasks._preprocess"
 _MOCK_OCR = "apps.invoices.tasks._run_ocr"
+_MOCK_PP = "apps.invoices.tasks._ppstructure_tables"
+
+
+@pytest.fixture(autouse=True)
+def _no_ppstructure():
+    """Prevent PPStructure model downloads in all pipeline tests."""
+    with patch(_MOCK_PP, return_value=[]):
+        yield
 
 
 def _patch_ocr(mock_ocr, mock_pre, mock_load):

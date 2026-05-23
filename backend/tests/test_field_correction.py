@@ -87,7 +87,9 @@ class TestFieldCorrectionSemantics:
             confidence_score=0.60,
         )
 
-        new_items = [{"description": "Widget", "quantity": "2", "unit_price": "50.00", "amount": "100.00"}]
+        new_items = [
+            {"description": "Widget", "quantity": "2", "unit_price": "50.00", "amount": "100.00"},
+        ]
         auth_client.patch(_url(inv.pk, fld.pk), {"json_value": new_items}, format="json")
 
         fld.refresh_from_db()
@@ -138,7 +140,9 @@ class TestFieldCorrectionResponse:
 
         res = auth_client.patch(_url(inv.pk, fld.pk), {"normalized_value": "Updated"})
 
-        for key in ("id", "field_name", "raw_value", "normalized_value", "confidence_score", "is_verified"):
+        for key in (
+            "id", "field_name", "raw_value", "normalized_value", "confidence_score", "is_verified"
+        ):
             assert key in res.data, f"Missing key: {key}"
 
     def test_patch_response_reflects_new_normalized_value(self, auth_client, user):
@@ -175,7 +179,9 @@ class TestFieldCorrectionAccess:
         res = anon_client.patch(_url(inv.pk, fld.pk), {"normalized_value": "Hack"})
         assert res.status_code == 401
 
-    def test_patch_other_users_field_returns_404(self, auth_client, other_auth_client, user, other_user):
+    def test_patch_other_users_field_returns_404(
+        self, auth_client, other_auth_client, user, other_user
+    ):
         inv = _invoice(other_user)
         fld = _field(inv)
 

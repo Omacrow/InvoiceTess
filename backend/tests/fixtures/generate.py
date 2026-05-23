@@ -199,7 +199,8 @@ def draw_invoice(data: dict) -> bytes:
 
     # Footer
     d.line([(MARGIN, H - 50), (W - MARGIN, H - 50)], fill=LIGHT_GRAY, width=1)
-    d.text((MARGIN, H - 38), "invoice.ai — AI-powered invoice processing", fill=GRAY, font=font_small)
+    footer = "invoice.ai — AI-powered invoice processing"
+    d.text((MARGIN, H - 38), footer, fill=GRAY, font=font_small)
 
     buf = io.BytesIO()
     if data["fmt"] == "JPEG":
