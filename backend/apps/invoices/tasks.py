@@ -653,7 +653,7 @@ _DATE_FORMATS = [
 ]
 
 _AMOUNT_FIELDS = frozenset({'subtotal', 'tax_amount', 'total_amount'})
-_DATE_FIELDS   = frozenset({'invoice_date', 'due_date'})
+_DATE_FIELDS = frozenset({'invoice_date', 'due_date'})
 
 
 def normalize_date(raw: str) -> Optional[str]:
@@ -737,9 +737,9 @@ def _backoff(task) -> int:
 
 @shared_task(bind=True, max_retries=3)
 def process_invoice(self, invoice_id: int) -> dict:
-    Invoice       = apps.get_model('invoices', 'Invoice')
+    Invoice = apps.get_model('invoices', 'Invoice')
     ExtractedField = apps.get_model('invoices', 'ExtractedField')
-    ProcessingLog  = apps.get_model('invoices', 'ProcessingLog')
+    ProcessingLog = apps.get_model('invoices', 'ProcessingLog')
 
     def log(stage: str, message: str) -> None:
         ProcessingLog.objects.create(invoice_id=invoice_id, stage=stage, message=message)
@@ -824,9 +824,9 @@ def process_invoice(self, invoice_id: int) -> dict:
         is_pdf_text = extraction_method == Invoice.EXTRACTION_METHOD_PDF_TEXT
         extracted = extract_fields(
             ocr_text,
-            words            = None if is_pdf_text else words,
-            pdfplumber_tables= pdfplumber_tables if is_pdf_text else None,
-            ppstructure_tables= None if is_pdf_text else pp_tables,
+            words=None if is_pdf_text else words,
+            pdfplumber_tables=pdfplumber_tables if is_pdf_text else None,
+            ppstructure_tables=None if is_pdf_text else pp_tables,
         )
         log('extract', f'Extracted {len(extracted)} field(s): {sorted(extracted)}')
     except Exception as exc:

@@ -208,7 +208,7 @@ class InvoiceListTests(APITestCase):
         for s in (Invoice.STATUS_PENDING, Invoice.STATUS_COMPLETED, Invoice.STATUS_COMPLETED):
             Invoice.objects.create(
                 user=self.user,
-                file=f'invoices/f.pdf',
+                file='invoices/f.pdf',
                 original_filename='f.pdf',
                 status=s,
             )
