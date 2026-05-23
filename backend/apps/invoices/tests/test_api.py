@@ -274,3 +274,64 @@ class FieldCorrectionTests(APITestCase):
         _auth(self.client, other)
         response = self.client.patch(self._url(), {'normalized_value': 'hacked'})
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+# ─── Reprocess ───────────────────────────────────────────────────────────────
+
+class ReprocessTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='reprocer', email='rep@example.com', password='pass1234!'
+        )
+        _auth(self.client, self.user)
+        self.invoice = Invoice.objects.create(
+            user=self.user, file='invoices/r.pdf',
+            original_filename='r.pdf', status=Invoice.STATUS_COMPLETED,
+        )
+        ExtractedField.objects.create(
+            invoice=self.invoice, field_name='vendor_name',
+            raw_value='Acme', normalized_value='Acme', confidence_score=0.85,
+        )
+
+    def _url(self):
+        return f'/api/invoices/{self.invoice.pk}/reprocess/'
+
+    @patch('apps.invoices.views.process_invoice')
+    def test_reprocess_resets_status_to_pending(self, mock_task):
+        mock_task.delay.return_value = None
+        response = self.client.post(self._url())
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.invoice.refresh_from_db()
+        self.assertEqual(self.invoice.status, Invoice.STATUS_PENDING)
+
+    @patch('apps.invoices.views.process_invoice')
+    def test_reprocess_deletes_extracted_fields(self, mock_task):
+        mock_task.delay.return_value = None
+        self.client.post(self._url())
+        self.assertEqual(self.invoice.extracted_fields.count(), 0)
+
+    @patch('apps.invoices.views.process_invoice')
+    def test_reprocess_triggers_task(self, mock_task):
+        mock_task.delay.return_value = None
+        self.client.post(self._url())
+        mock_task.delay.assert_called_once_with(self.invoice.pk)
+
+    @patch('apps.invoices.views.process_invoice')
+    def test_reprocess_creates_processing_log(self, mock_task):
+        mock_task.delay.return_value = None
+        self.client.post(self._url())
+        self.assertTrue(ProcessingLog.objects.filter(stage='reprocess').exists())
+
+    def test_reprocess_requires_auth(self):
+        self.client.credentials()
+        response = self.client.post(self._url())
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    @patch('apps.invoices.views.process_invoice')
+    def test_reprocess_other_user_gets_404(self, mock_task):
+        other = User.objects.create_user(
+            username='spy2', email='spy2@example.com', password='pass1234!'
+        )
+        _auth(self.client, other)
+        response = self.client.post(self._url())
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

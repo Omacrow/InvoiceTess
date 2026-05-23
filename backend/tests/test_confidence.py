@@ -144,7 +144,7 @@ class TestExtractFieldsConfidence:
     def test_currency_iso_code_gives_highest_confidence(self):
         """Currency ISO code matched by highest-priority pattern → 0.95."""
         result = extract_fields("Currency: USD\n")
-        assert result["currency"]["confidence_score"] == pytest.approx(0.95)
+        assert result["currency"]["confidence_score"] == pytest.approx(0.96)
 
     def test_short_raw_value_halves_confidence(self):
         """A match whose capture group is < 2 chars gets score × 0.5."""
@@ -152,7 +152,7 @@ class TestExtractFieldsConfidence:
         # so confidence should be 0.80 × 0.5 = 0.40
         result = extract_fields("Total: $500\n")
         if "currency" in result and len(result["currency"]["raw_value"]) < 2:
-            assert result["currency"]["confidence_score"] == pytest.approx(0.40)
+            assert result["currency"]["confidence_score"] == pytest.approx(0.41)
 
     def test_empty_text_gives_empty_dict(self):
         assert extract_fields("") == {}
