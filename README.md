@@ -105,17 +105,6 @@ All endpoints require `Authorization: Bearer <access_token>` except where noted.
 
 ---
 
-## Screenshots
-
-> Replace each tag with a screenshot after running the app locally.
-
-| Page | Preview |
-|---|---|
-| Login | [screenshot: neumorphic login card with "invoice.ai" heading] |
-| Dashboard | [screenshot: 4 stat cards + recent invoices table] |
-| Upload | [screenshot: inset drag-and-drop zone with dashed teal outline] |
-| Invoice Detail | [screenshot: PDF preview left / editable fields + confidence bars right] |
-| Invoice List | [screenshot: inset search bar, filter pills, subtle-raised row cards] |
 
 ---
 
