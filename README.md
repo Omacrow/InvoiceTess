@@ -9,7 +9,6 @@
 > **Processes invoice PDFs end-to-end in <3 s using Tesseract OCR + Django.**  
 > Upload any PDF or image invoice and get fully structured, editable JSON fields in seconds.
 
-[screenshot: dashboard overview]
 
 ---
 
